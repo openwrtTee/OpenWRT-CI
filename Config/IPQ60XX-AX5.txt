@@ -14,7 +14,7 @@ CONFIG_DEVEL=y
 CONFIG_CCACHE=y
 CONFIG_TOOLCHAINOPTS=y
 CONFIG_TARGET_OPTIONS=y
-CONFIG_TARGET_OPTIMIZATION="-Ofast -pipe -funroll-loops -fpeel-loops -flto=jobserver -flto-partition=balanced -march=armv8-a+crc+crypto -mcpu=cortex-a53+crc+crypto -mtune=cortex-a53 -falign-functions=64 -falign-loops=64 -falign-jumps=64 -fno-semantic-interposition"
+CONFIG_TARGET_OPTIMIZATION="-O3 -pipe -funroll-loops -fpeel-loops -march=armv8-a+crc+crypto -mcpu=cortex-a53+crc+crypto -mtune=cortex-a53 -falign-functions=64 -falign-loops=64 -falign-jumps=64 -fno-semantic-interposition"
 CONFIG_GCC_USE_VERSION_15=y
 CONFIG_BINUTILS_USE_VERSION_2_46=y
 CONFIG_BUILD_PATENTED=y
