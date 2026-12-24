@@ -12,7 +12,6 @@ CONFIG_TARGET_ROOTFS_INITRAMFS=n
 
 CONFIG_DEVEL=y
 CONFIG_CCACHE=y
-CONFIG_EXPERIMENTAL=y
 CONFIG_TOOLCHAINOPTS=y
 CONFIG_TARGET_OPTIONS=y
 CONFIG_TARGET_OPTIMIZATION="-O3 -pipe -mcpu=cortex-a53+crc+crypto -falign-functions=32 -falign-loops=32 -falign-jumps=32 -fno-semantic-interposition"
