@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026
 #CI项目
-name: QCA-AX5
+name: AAA
 
 #CI计划
 on:
