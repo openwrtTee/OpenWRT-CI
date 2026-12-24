@@ -89,6 +89,16 @@ cat "$TMP_MAKEFILE" > "$RUST_MAKEFILE"
 rm -f "$TMP_MAKEFILE"
 grep -Fxq "$RUST_PREBUILT_INCLUDE" "$RUST_MAKEFILE"
 
+# Restored host staging directories can contain stamped Rust targets whose
+# install symlinks were not restored. Install the runner toolchain directly
+# so bindgen and other Rust host tools never depend on that stale stamp.
+STAGING_BIN="$PWD/staging_dir/host/bin"
+mkdir -p "$STAGING_BIN"
+for tool in cargo rustc rustdoc; do
+	ln -sfn "$RUST_ROOT/bin/$tool" "$STAGING_BIN/$tool"
+	test -x "$STAGING_BIN/$tool"
+done
+
 "$RUST_ROOT/bin/rustc" --version | tee -a "$REPORT_DIR/rust-toolchain.txt"
 echo "Using runner Rust $RUST_TOOLCHAIN for $RUST_TARGET" | tee -a "$REPORT_DIR/rust-toolchain.txt"
 sha256sum "$RUST_MAKEFILE" >> "$REPORT_DIR/rust-toolchain.txt"
