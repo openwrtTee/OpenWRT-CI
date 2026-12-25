@@ -183,9 +183,10 @@ jobs:
           cd ./wrt/
 
           $GITHUB_WORKSPACE/Scripts/Settings.sh
+          make defconfig -j$(nproc)
           $GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh
 
-          make defconfig -j$(nproc) && make clean -j$(nproc)
+          make clean -j$(nproc)
 
       - name: Download Packages
         if: ${{ !inputs.WRT_TEST }}
