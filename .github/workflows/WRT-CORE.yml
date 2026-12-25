@@ -182,13 +182,11 @@ jobs:
         run: |
           cd ./wrt/
           
+          make defconfig -j$(nproc) && make clean -j$(nproc)
+          
           $GITHUB_WORKSPACE/Scripts/Settings.sh
-
-          make defconfig -j$(nproc)
           
           $GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh
-
-          make clean -j$(nproc)
 
       - name: Download Packages
         if: ${{ !inputs.WRT_TEST }}
@@ -251,23 +249,28 @@ jobs:
 
           cp -f ./.config ./upload/Config-"$WRT_CONFIG"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE".txt
 
-            echo "WRT_KVER=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^kernel - \K[\d\.]+' {} \;)" >> $GITHUB_ENV
-            echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | tr '\n' ' ')" >> $GITHUB_ENV
+          echo "WRT_KVER=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^kernel - \K[\d\.]+' {} \;)" >> $GITHUB_ENV
+          echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | tr '\n' ' ')" >> $GITHUB_ENV
 
-            find ./bin/targets/ -iregex ".*\(buildinfo\|json\|sha256sums\|packages\)$" -exec rm -rf {} +
+          while IFS= read -r -d '' SUMS; do
+            mv -f "$SUMS" "./upload/sha256sums-$(basename "$(dirname "$SUMS")")-$WRT_DATE.txt"
+          done < <(find ./bin/targets/ -type f -name "*sha256sums" -print0)
 
-            for FILE in $(find ./bin/targets/ -type f -iname "*$WRT_TARGET*") ; do
-              EXT=$(basename $FILE | cut -d '.' -f 2-)
-              NAME=$(basename $FILE | cut -d '.' -f 1 | grep -io "\($WRT_TARGET\).*")
+          find ./bin/targets/ -iregex ".*\(buildinfo\|json\|packages\)$" -exec rm -rf {} +
 
-              NEW_FILE="$NAME"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_WIFI"-"$WRT_DATE"."$EXT"
-              mv -f $FILE ./upload/$NEW_FILE
-            done
+          while IFS= read -r -d '' FILE; do
+            BASE=$(basename "$FILE")
+            EXT=${BASE#*.}
+            NAME=$(printf '%s' "${BASE%%.*}" | grep -io "\($WRT_TARGET\).*")
+            [ -n "$NAME" ] || continue
 
-            find ./bin/targets/ -type f -exec mv -f {} ./upload/ \;
+            NEW_FILE="$NAME"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_WIFI"-"$WRT_DATE"."$EXT"
+            mv -f "$FILE" "./upload/$NEW_FILE"
+          done < <(find ./bin/targets/ -type f -iname "*$WRT_TARGET*" -print0)
 
-            make clean -j$(nproc)
-          fi
+          find ./bin/targets/ -type f -exec mv -f {} ./upload/ \;
+
+          make clean -j$(nproc)
 
       - name: Release Firmware
         uses: softprops/action-gh-release@master
