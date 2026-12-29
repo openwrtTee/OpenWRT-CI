@@ -126,7 +126,7 @@ CONFIG_PACKAGE_luci-lib-nixio=y
 # Enable Luci App
 CONFIG_PACKAGE_luci-app-homeproxy=y
 CONFIG_PACKAGE_luci-app-upnp=y
-CONFIG_PACKAGE_luci-app-zmesh=y
+CONFIG_PACKAGE_luci-app-zmesh=n
 CONFIG_PACKAGE_luci-app-ttyd=n
 CONFIG_PACKAGE_luci-app-sqm=n
 CONFIG_PACKAGE_luci-app-attendedsysupgrade=n
