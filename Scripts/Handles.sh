@@ -26,19 +26,27 @@ FIX() {
 GNUTLS_FILE="$FEEDS_PATH/packages/libs/gnutls/Makefile"
 FIX "gnutls" "$GNUTLS_FILE" sed -i '/package.mk/a CONFIGURE_ARGS += --without-tpm2' "$GNUTLS_FILE"
 
-#避免TP-Link TPDS单调用者处理函数被GCC内联，导致栈帧超过1408字节
+#避免TP-Link TPDS单调用者处理函数被GCC/LTO内联，导致栈帧超过1408字节。
+#使用宽松的空白匹配，并保留上游已存在的noinline属性，兼容源码格式变化。
 ZMESH_TPDS_FILE="$PACKAGE_PATH/zmesh/src/modules/proto_tplink_tpds.c"
 if [ -f "$ZMESH_TPDS_FILE" ]; then
+	ZMESH_FIX_APPLIED=false
 	for FUNCTION in \
 		tp_ensure_token_salt tp_load_auth_peers tp_save_auth_peers \
 		tp_handle_wsc_m1 tp_handle_wsc_m3 tp_handle_wsc_m5 tp_handle_wsc_m7 tp_handle_wsc_m_done \
 		tp_parse_tlv_0x96 tp_handle_vendor_sub tp_send_topo_response \
 		tp_handle_link_metric_query tp_send_ap_cap_report
 	do
+			if sed -E -i \
+			"s/^([[:space:]]*)static[[:space:]]+void[[:space:]]+(${FUNCTION})([[:space:]]*\()/\\1static __attribute__((noinline)) void \\2\\3/" \
+			"$ZMESH_TPDS_FILE"; then
+			ZMESH_FIX_APPLIED=true
+		fi
 		sed -i "s/^static void \(${FUNCTION}(\)/static __attribute__((noinline)) void \1/" "$ZMESH_TPDS_FILE"
-	done
-	echo " "
-	echo "zmesh tpds frame-size fix has been applied!"
+	if [ "$ZMESH_FIX_APPLIED" = true ]; then
+		echo " "
+		echo "zmesh tpds frame-size fix has been applied!"
+	fi
 fi
 
 #修改natmapt菜单位置
