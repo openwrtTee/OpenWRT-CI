@@ -26,16 +26,6 @@ FIX() {
 GNUTLS_FILE="$FEEDS_PATH/packages/libs/gnutls/Makefile"
 FIX "gnutls" "$GNUTLS_FILE" sed -i '/package.mk/a CONFIGURE_ARGS += --without-tpm2' "$GNUTLS_FILE"
 
-# PPP 2.5.5 does not link correctly with GCC 15/musl and global LTO.
-PPP_FILE="$PACKAGE_PATH/network/services/ppp/Makefile"
-if [ -f "$PPP_FILE" ]; then
-	if sed -i 's/^PKG_BUILD_FLAGS:=.*lto.*$/PKG_BUILD_FLAGS:=gc-sections no-lto/' "$PPP_FILE"; then
-		echo "ppp has been fixed!"
-	else
-		echo "ppp fix failed; continuing!"
-	fi
-fi
-
 #修改natmapt菜单位置
 NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
 FIX "natmapt" "$NATMAPT_FILE" sed -i "s/network/services/g" "$NATMAPT_FILE"
