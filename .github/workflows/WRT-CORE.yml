@@ -181,8 +181,9 @@ jobs:
           cd ./wrt/
 
           if [[ "${WRT_CONFIG,,}" == *"test"* ]]; then
-            cat "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" >> .config
+            cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
           else
+            cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
           fi
 
           $GITHUB_WORKSPACE/Scripts/Settings.sh
